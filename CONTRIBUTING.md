@@ -1,18 +1,16 @@
 # Contributing
 
-`terra-docker` consists of docker images that are compatible with the notebooks service in Terra called Leonardo. We follow the naming convention of `terra-[application]-[image_name]` (for example `terra-jupyter-bioconductor`).
+`terra-docker` consists of the base images for custom cloud environments in Terra, run by Leonardo: `terra-core`, `terra-app` and `terra-jupyter`. Images built on top of them are built in their own repositories. Do not add them here.
 
 ## Opening a PR
 
 We do our work on a feature branch based on master. When you open a pull request, add the JIRA issue number to the PR title. This will make a reference from JIRA to the GitHub issue. Briefly describe your changes in the description section.
 
-This is also a good opportunity to verify that all the appropriate image versions were bumped. It is important to keep in mind which images extend from where ([Image Dependecies](https://github.com/DataBiosphere/terra-docker#image-dependencies)). Make sure to bump the version of the image you are changing and update its reference in all images that extend from it.
-
-You can also run `amm ./updateVersions.sc <image name> <release note>` to upgrade derived images.
+This is also a good opportunity to verify that all the appropriate image versions were bumped. `terra-app` and `terra-jupyter` are built on `terra-core`: if you change `terra-core`, bump its version and update the `FROM` line and version of both images.
 
 ## Legacy Image Versioning
 
-We have two legacy images - `terra-jupyter-gatk_legacy` and `terra-jupyter-bioconductor_legacy`. The version of these legacy images is the version prior to a major or minor version bump. For example, if `terra-jupyter-gatk` is at version `2.1.3` and we release either `3.0.0` (major version bump) or `2.2.0` (minor version bump) then the `terra-jupyter-gatk_legacy` would be `2.1.3`.
+Terra UI's image list has two legacy entries - `terra-jupyter-gatk_legacy` and `terra-jupyter-bioconductor_legacy`. `scripts/generate_version_docs.py` computes them from the `config/conf.json` versions of images that are built in other repositories. The version of these legacy images is the version prior to a major or minor version bump. For example, if `terra-jupyter-gatk` is at version `2.1.3` and we release either `3.0.0` (major version bump) or `2.2.0` (minor version bump) then the `terra-jupyter-gatk_legacy` would be `2.1.3`.
 
 ## External Contributions
 
@@ -67,7 +65,9 @@ You can have a .json file with package versions and the tools that your image us
 
 ## Merging your PR
 
-Make sure to get two thumbs before merging your PR. We often reach out to the Bioconductor team to also review changes we are making to their images (they may also want to review changes to `terra-jupyter-r`).
+Make sure to get two thumbs before merging your PR.
+
+The Jenkins jobs below update the images that Leonardo tests and bakes into its VM images. These are the images with `include_in_custom_gce` or `include_in_custom_dataproc` in `config/conf.json`, which are now built in other repositories.
 
 Once you merge your PR, this will automatically kick off a Jenkins job (given title "terra-docker image hash update") to create a PR in Leonardo that bumps the image versions in [reference.conf](https://github.com/DataBiosphere/leonardo/blob/develop/automation/src/test/resources/reference.conf) under automation. This allows for our automation tests in Leonardo to run against your new docker image changes. 
 
