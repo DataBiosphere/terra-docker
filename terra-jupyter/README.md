@@ -11,7 +11,7 @@ The current purpose of this new base image is to to unblock users from creating 
 `terra-jupyter` extends [`terra-core`](../terra-core) (Ubuntu 26.04) with:
 
 - the CUDA 13.5 runtime (as in `nvidia/cuda:13.5.0-base-ubuntu26.04`)
-- Python 3.13, with Conda for the user's environment
+- Python 3.13, with Conda (Miniforge, `conda-forge` channel) for the user's environment
 - Jupyter Server 2, Notebook 7 and JupyterLab 4
 - R, Node 24 and `uv`
 - Leonardo customizations: the Welder contents manager and server extension in [`custom`](./custom),

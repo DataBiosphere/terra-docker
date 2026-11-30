@@ -25,10 +25,11 @@ SHELL ["/usr/bin/bash", "-o", "pipefail", "-c"]
 #######################
 ENV DEBIAN_FRONTEND=noninteractive
 
-# Version of python to be installed and used
+# Python for Jupyter and the user conda environment
 ENV PYTHON_VERSION=3.13
-# Paired conda installer
-ENV CONDA_INSTALLER=https://repo.anaconda.com/miniconda/Miniconda3-py313_26.9.4-1-Linux-x86_64.sh
+# Miniforge: conda and mamba with only the conda-forge channel (no Anaconda defaults channel).
+ENV MINIFORGE_VERSION=26.9.4-2
+ENV MINIFORGE_SHA256=bbaf16b3897da24c4be50315934ba74848f617b4495982841d6a0a60e0edbbdf
 ENV NODE_MAJOR=24
 
 #################
@@ -126,10 +127,14 @@ RUN Rscript -e "install.packages('IRkernel', repos = 'https://cloud.r-project.or
 # download and install conda
 ENV CONDA_HOME=/opt/conda
 
-RUN curl -so $HOME/miniconda.sh $CONDA_INSTALLER \
-    && chmod +x $HOME/miniconda.sh \
-    && $HOME/miniconda.sh -b -p $CONDA_HOME \
-    && rm $HOME/miniconda.sh
+# Ownership is set in the same step that creates the files: a later chown would copy them all
+# into a new layer.
+RUN curl -fsSLo /tmp/miniforge.sh https://github.com/conda-forge/miniforge/releases/download/${MINIFORGE_VERSION}/Miniforge3-${MINIFORGE_VERSION}-Linux-x86_64.sh \
+    && echo "${MINIFORGE_SHA256}  /tmp/miniforge.sh" | sha256sum -c - \
+    && bash /tmp/miniforge.sh -b -p $CONDA_HOME \
+    && rm /tmp/miniforge.sh \
+    && $CONDA_HOME/bin/conda clean -afy \
+    && chown -R $USER:users $CONDA_HOME
 ENV PATH="${PATH}:${CONDA_HOME}/bin"
 
 # In order to override the default kernel, the conda environment must be named 'python3'
@@ -140,16 +145,10 @@ ENV CONDA_ENV_HOME=$CONDA_HOME/envs/$CONDA_ENV_NAME
 ENV CONDA_FILES=$CONDA_HOME/custom
 
 # Copy over the conda environment files
-COPY conda/ $CONDA_FILES
+COPY --chown=jupyter:users conda/ $CONDA_FILES
 
-# Set up the path to the user python from conda
-ENV BASE_PYTHON_PATH=$CONDA_HOME/bin/python$PYTHON_VERSION
 # Tell conda to NOT write bite code (aka these.pyc files)
 ENV PYTHONDONTWRITEBYTECODE=true
-
-# Have to accept the conda terms of service to be able to install packages
-RUN conda tos accept --override-channels --channel https://repo.anaconda.com/pkgs/main \
- && conda tos accept --override-channels --channel https://repo.anaconda.com/pkgs/r
 
 RUN conda env create --prefix $CONDA_ENV_HOME --file $CONDA_FILES/conda-environment.yaml \
     # Remove packages tarballs and python bytecode files from the image
@@ -183,6 +182,9 @@ ENV UV_LINK_MODE=copy \
     UV_VENV_SEED=false \
     UV_NO_CACHE=true
 
+# uv-managed Python for the Jupyter venv, so it does not depend on the conda base's Python version.
+ENV UV_PYTHON_INSTALL_DIR=/opt/uv/python
+
 # Install uv where every user can run it: Leonardo's extension scripts call it as the jupyter user.
 ADD https://astral.sh/uv/install.sh /uv-installer.sh
 RUN UV_INSTALL_DIR=/usr/local/bin UV_NO_MODIFY_PATH=1 sh /uv-installer.sh && rm /uv-installer.sh
@@ -191,11 +193,13 @@ ENV JUPYTER_HOME=/etc/jupyter
 
 # Create a virtual environment and install the jupyter packages
 COPY --from=labextension /wheels /tmp/wheels
-RUN uv venv $JUPYTER_HOME --python $BASE_PYTHON_PATH \
+RUN uv python install $PYTHON_VERSION \
+    && uv venv $JUPYTER_HOME --python $PYTHON_VERSION --python-preference only-managed \
     && uv pip install --python $JUPYTER_HOME/bin/python -r pyproject.toml \
     && uv pip install --python $JUPYTER_HOME/bin/python /tmp/wheels/*.whl \
     # Cleanup
-    && rm -rf uv.lock pyproject.toml /tmp/wheels
+    && rm -rf uv.lock pyproject.toml /tmp/wheels \
+    && chown -R $USER:users $JUPYTER_HOME
 
 # add jupyter to path
 ENV PATH="${PATH}:${JUPYTER_HOME}/bin"
@@ -213,22 +217,17 @@ ENV JUPYTER_CUSTOM=$JUPYTER_HOME/custom
 ENV JUPYTER_EXTENSIONS=$JUPYTER_SCRIPTS/extension
 ENV JUPYTER_KERNEL=$JUPYTER_SCRIPTS/kernel
 
-COPY scripts $JUPYTER_HOME/scripts
-COPY custom $JUPYTER_HOME/custom
-COPY jupyter_server_config.py jupyter_notebook_config.py $JUPYTER_HOME/
-COPY jupyter_server_config.d $JUPYTER_HOME/jupyter_server_config.d
-COPY tests $JUPYTER_HOME/tests
+COPY --chown=jupyter:users scripts $JUPYTER_HOME/scripts
+COPY --chown=jupyter:users custom $JUPYTER_HOME/custom
+COPY --chown=jupyter:users jupyter_server_config.py jupyter_notebook_config.py $JUPYTER_HOME/
+COPY --chown=jupyter:users jupyter_server_config.d $JUPYTER_HOME/jupyter_server_config.d
+COPY --chown=jupyter:users tests $JUPYTER_HOME/tests
 
 # Leonardo also sets this in the container; set it here so the image works on its own.
 ENV PYTHONPATH=$JUPYTER_CUSTOM
 
-# give user ownership of jupyter home and conda env home
-# and make extension files executable
-RUN chown -R $USER:users $JUPYTER_HOME $CONDA_HOME  \
-&& find $JUPYTER_EXTENSIONS -name '*.sh' -type f | xargs chmod +x
-
-# make the run-jupyter script executable
-RUN chmod +x -R $JUPYTER_SCRIPTS/run-jupyter.sh
+# make Leonardo's scripts executable
+RUN find $JUPYTER_SCRIPTS -name '*.sh' -type f | xargs chmod +x
 
 # Setup jupyter and r kernels
 ENV JUPYTER_KERNELSPEC_DIR=/usr/local/share/jupyter/
