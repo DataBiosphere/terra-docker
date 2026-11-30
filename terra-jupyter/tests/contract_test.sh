@@ -10,7 +10,13 @@ PROJECT=test-project
 RUNTIME=test-runtime
 BASE=/notebooks/${PROJECT}/${RUNTIME}
 
-cleanup() { docker rm -f "${CONTAINER}" >/dev/null 2>&1 || true; rm -rf "${HOME_DIR:-}"; }
+# The container's users own what they wrote to the mounted home, so delete it as root in a container.
+remove_home() {
+  [[ -n "${HOME_DIR:-}" ]] || return 0
+  docker run --rm -u root -v "${HOME_DIR}:/h" --entrypoint find "${IMAGE}" /h -mindepth 1 -delete >/dev/null 2>&1 || true
+  rm -rf "${HOME_DIR}"
+}
+cleanup() { docker rm -f "${CONTAINER}" >/dev/null 2>&1 || true; remove_home; }
 trap cleanup EXIT
 
 run() { docker run --rm --entrypoint /bin/bash "${IMAGE}" -c "$1"; }
