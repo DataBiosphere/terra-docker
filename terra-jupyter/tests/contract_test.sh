@@ -10,7 +10,7 @@ PROJECT=test-project
 RUNTIME=test-runtime
 BASE=/notebooks/${PROJECT}/${RUNTIME}
 
-cleanup() { docker rm -f "${CONTAINER}" >/dev/null 2>&1 || true; }
+cleanup() { docker rm -f "${CONTAINER}" >/dev/null 2>&1 || true; rm -rf "${HOME_DIR:-}"; }
 trap cleanup EXIT
 
 run() { docker run --rm --entrypoint /bin/bash "${IMAGE}" -c "$1"; }
@@ -47,12 +47,16 @@ check "python3 and r kernelspecs are installed" \
   run '/etc/jupyter/bin/jupyter kernelspec list | grep -qw python3 && /etc/jupyter/bin/jupyter kernelspec list | grep -qw r'
 
 # Leonardo's init steps that run outside its retry wrapper.
-# Same environment as Leonardo's jupyter-docker-compose-gce.yaml, including its PATH override.
+# Same environment as Leonardo's jupyter-docker-compose-gce.yaml, including its PATH override and
+# the persistent disk mounted over /home/jupyter, which hides whatever the image put there.
+HOME_DIR=$(mktemp -d)
+chmod 777 "${HOME_DIR}"
 LEO_PATH="/root/.local/bin:/etc/jupyter/bin:/opt/conda/bin:/usr/local/nvidia/bin:/usr/local/cuda/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/home/jupyter/.local/bin:/home/jupyter/packages/bin"
 docker run -d --name "${CONTAINER}" --entrypoint tail \
   -e GOOGLE_PROJECT=${PROJECT} -e CLUSTER_NAME=${RUNTIME} -e RUNTIME_NAME=${RUNTIME} -e WELDER_ENABLED=false \
   -e NOTEBOOKS_DIR=/home/jupyter -e PIP_USER=true -e R_LIBS=/home/jupyter/packages \
   -e PYTHONPATH=/etc/jupyter/custom:/usr/lib/spark/python:/home/jupyter/packages -e PATH="${LEO_PATH}" \
+  -v "${HOME_DIR}:/home/jupyter" \
   "${IMAGE}" -f /dev/null >/dev/null
 
 check "custom JS copy chain succeeds as root" docker exec -u 0 "${CONTAINER}" /bin/bash -c '
@@ -77,8 +81,13 @@ notebook_with() {
   printf '{"cells": [{"cell_type": "code", "source": %s, "metadata": {}, "outputs": [], "execution_count": null}], "metadata": {"kernelspec": {"name": "%s", "display_name": "%s", "language": "%s"}}, "nbformat": 4, "nbformat_minor": 5}' \
     "$(printf '%s' "${source}" | python3 -c 'import json,sys; print(json.dumps(sys.stdin.read()))')" "${kernel}" "${kernel}" "${language}"
 }
-docker exec "${CONTAINER}" /bin/bash -c "cat > /tmp/py.ipynb" <<<"$(notebook_with python3 python 'import sys; assert sys.executable.startswith("/home/jupyter/.envs/python3/"), sys.executable')"
+docker exec "${CONTAINER}" /bin/bash -c "cat > /tmp/py.ipynb" <<<"$(notebook_with python3 python 'import sys; assert sys.executable.startswith("/opt/conda/envs/python3/"), sys.executable')"
 docker exec "${CONTAINER}" /bin/bash -c "cat > /tmp/r.ipynb" <<<"$(notebook_with r R 'stopifnot(1 + 1 == 2)')"
+# These don't start a kernel, so they also run under QEMU.
+check "python3 kernelspec's interpreter exists with the home directory mounted and imports ipykernel" docker exec "${CONTAINER}" \
+  /bin/bash -c '"$(jq -r ".argv[1]" /usr/local/share/jupyter/kernels/python3/kernel.json)" -c "import ipykernel"'
+check "R loads IRkernel" docker exec "${CONTAINER}" Rscript -e 'library(IRkernel)'
+
 # Jupyter kernels (ZeroMQ) hang when an amd64 image runs under QEMU, e.g. on Apple Silicon. Set
 # SKIP_KERNEL_CHECKS=1 there; CI runs on native amd64 and keeps these checks.
 if [[ "${SKIP_KERNEL_CHECKS:-0}" != 1 ]]; then

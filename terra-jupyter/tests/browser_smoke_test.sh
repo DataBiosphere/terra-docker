@@ -15,6 +15,7 @@ TESTS_DIR=$(cd "$(dirname "$0")" && pwd)
 cleanup() {
   docker rm -f "${SERVER}" "${WELDER}" >/dev/null 2>&1 || true
   docker network rm "${NETWORK}" >/dev/null 2>&1 || true
+  rm -rf "${HOME_DIR:-}"
 }
 trap cleanup EXIT
 
@@ -30,7 +31,10 @@ class H(http.server.BaseHTTPRequestHandler):
 http.server.HTTPServer(("", 8080), H).serve_forever()' >/dev/null
 # The extension calls Welder through Leonardo's proxy path on the page origin, which nothing serves
 # here, so its metadata check fails and it shows the failure banner. That proves it loaded.
-docker run -d --name "${SERVER}" --network "${NETWORK}" --entrypoint tail \
+# Leonardo mounts the persistent disk over /home/jupyter, hiding what the image put there.
+HOME_DIR=$(mktemp -d)
+chmod 777 "${HOME_DIR}"
+docker run -d --name "${SERVER}" --network "${NETWORK}" --entrypoint tail -v "${HOME_DIR}:/home/jupyter" \
   -e GOOGLE_PROJECT=test-project -e CLUSTER_NAME=test-runtime -e WELDER_ENABLED=true \
   -e NOTEBOOKS_DIR=/home/jupyter -e PYTHONPATH=/etc/jupyter/custom \
   "${IMAGE}" -f /dev/null >/dev/null
