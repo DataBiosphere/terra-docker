@@ -1,6 +1,6 @@
 #!/bin/bash
 # Run `gcloud auth configure-docker --quiet` before running this script
-# Example: ./build.sh terra-jupyter-base
+# Example: ./build.sh terra-jupyter
 set -e -x
 
 IMAGE_DIR=$1

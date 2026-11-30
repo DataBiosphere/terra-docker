@@ -1,8 +1,8 @@
 # terra-core image
 
 Minimal OS layer shared by Terra tool images. It has no tool of its own: no Jupyter, RStudio,
-Python, R, conda or CUDA. Use a tool image (for example [terra-base](../terra-base/README.md) or
-[terra-app](../terra-app/README.md)) as the base of a custom image, not this one.
+Python, R, conda or CUDA. Use a tool image ([terra-app](../terra-app/README.md) or
+[terra-jupyter](../terra-jupyter/README.md)) as the base of a custom image, not this one.
 
 ## Image contents
 

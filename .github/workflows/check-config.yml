@@ -1,0 +1,16 @@
+name: Check config
+
+on:
+  pull_request:
+    branches: [ master ]
+
+jobs:
+  check_config:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v3
+
+    - name: Check image directories, conf.json, build_all.sh and the publish workflow
+      run: python3 scripts/check_config.py
