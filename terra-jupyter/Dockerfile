@@ -108,9 +108,13 @@ RUN echo "$USER ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/$USER \
 RUN curl -fsSL https://cloud.r-project.org/bin/linux/ubuntu/marutter_pubkey.asc | gpg --dearmor -o /etc/apt/keyrings/cran.gpg \
     && . /etc/os-release \
     && echo "deb [signed-by=/etc/apt/keyrings/cran.gpg] https://cloud.r-project.org/bin/linux/ubuntu ${VERSION_CODENAME}-cran40/" > /etc/apt/sources.list.d/cran.list \
-    && apt-get update && apt-get install -yq --no-install-recommends r-base r-base-dev r-cran-irkernel \
+    && apt-get update && apt-get install -yq --no-install-recommends r-base r-base-dev libzmq3-dev \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
+# IRkernel from CRAN sources, built against the CRAN R above. Ubuntu's r-cran-* packages are built
+# for Ubuntu's own R and fail to load with this one (e.g. "undefined symbol: SETLENGTH").
+RUN Rscript -e "install.packages('IRkernel', repos = 'https://cloud.r-project.org', Ncpus = parallel::detectCores())" \
+    && Rscript -e "library(IRkernel)"
 
 ############################################
 # Install Miniconda and setup base conda environment
@@ -130,7 +134,9 @@ ENV PATH="${PATH}:${CONDA_HOME}/bin"
 
 # In order to override the default kernel, the conda environment must be named 'python3'
 ENV CONDA_ENV_NAME=python3
-ENV CONDA_ENV_HOME=$USER_HOME/.envs/$CONDA_ENV_NAME
+# Not under $USER_HOME: Leonardo mounts the runtime's persistent disk over the home directory,
+# which hides anything the image puts there.
+ENV CONDA_ENV_HOME=$CONDA_HOME/envs/$CONDA_ENV_NAME
 ENV CONDA_FILES=$CONDA_HOME/custom
 
 # Copy over the conda environment files
@@ -149,8 +155,8 @@ RUN conda env create --prefix $CONDA_ENV_HOME --file $CONDA_FILES/conda-environm
     # Remove packages tarballs and python bytecode files from the image
     && conda clean -afy \
     && rm $CONDA_FILES/conda-environment.yaml \
-    # Make sure the USER is the owner of the folder where the base conda is installed
-    && chown -R $USER:users $USER_HOME
+    # Make sure the USER is the owner of the user's conda environment
+    && chown -R $USER:users $CONDA_ENV_HOME $USER_HOME
 
 # Create the base conda environment that will be used by the jupyter user
 RUN conda run -p ${CONDA_ENV_HOME} python -m ipykernel install --name=$CONDA_ENV_NAME

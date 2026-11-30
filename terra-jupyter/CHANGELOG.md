@@ -9,7 +9,7 @@ stays at 1.x. Differences from `terra-base` 1.0.0:
 - Classic nbextensions are not loaded, including `jupyter-contrib-nbextensions`. Edit mode, playground mode and the Terra UI iframe integration are in `terra-jupyterlab-extension`, which works in both Notebook 7 and JupyterLab 4
 - Node 24 (was 20, end of life), R from CRAN for Ubuntu 26.04, apt keys via `signed-by` keyrings
 - Server settings are in `jupyter_server_config.py`; adds `api/terra/config`
-- The `python3` kernel runs the user's conda env Python by absolute path (`terra-base` launched whichever `python3` was first on `PATH`)
-- Installs IRkernel, so the registered `r` kernel starts (`terra-base` registered it without IRkernel)
+- The user conda env is at `/opt/conda/envs/python3` (was `~/.envs/python3`, which Leonardo's persistent disk mount hides), and the `python3` kernel runs its Python by absolute path (`terra-base` launched whichever `python3` was first on `PATH`, under Leonardo the Jupyter server's venv)
+- Installs IRkernel from CRAN sources, so the registered `r` kernel starts (`terra-base` registered it without IRkernel)
 
 Image URL: `us.gcr.io/broad-dsp-gcr-public/terra-jupyter:1.0.0`
