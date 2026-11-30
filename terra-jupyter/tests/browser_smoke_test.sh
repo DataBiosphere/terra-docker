@@ -43,7 +43,7 @@ docker exec "${SERVER}" /bin/bash -c \
 # Serve the Content-Security-Policy Leonardo's proxy sends (leonardo_csp.txt is a copy of
 # contentSecurityPolicy in Leonardo's reference.conf), so policy violations show up in the browser.
 docker cp "${TESTS_DIR}/leonardo_csp.txt" "${SERVER}:/tmp/leonardo_csp.txt"
-docker exec "${SERVER}" /bin/bash -c "mkdir -p /home/jupyter/.jupyter && cat > /home/jupyter/.jupyter/jupyter_server_config.py" <<'PY'
+docker exec -i "${SERVER}" /bin/bash -c "mkdir -p /home/jupyter/.jupyter && cat > /home/jupyter/.jupyter/jupyter_server_config.py" <<'PY'
 c = get_config()
 c.ServerApp.tornado_settings = {'headers': {'Content-Security-Policy': open('/tmp/leonardo_csp.txt').read().strip()}}
 PY

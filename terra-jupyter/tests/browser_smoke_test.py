@@ -25,8 +25,9 @@ KNOWN_UPSTREAM_ERRORS = {"Cannot read properties of undefined (reading 'schema')
 def page_errors(page):
   errors = []
   page.on('pageerror', lambda e: None if str(e) in KNOWN_UPSTREAM_ERRORS else errors.append(str(e)))
-  # Violations of Leonardo's Content-Security-Policy are only reported on the console.
-  page.on('console', lambda m: errors.append(m.text) if 'Content Security Policy' in m.text else None)
+  # Violations of Leonardo's Content-Security-Policy are only reported on the console, as "Refused to ...".
+  # Other CSP messages are warnings about the policy itself, which Leonardo owns.
+  page.on('console', lambda m: errors.append(m.text) if 'Content Security Policy' in m.text and m.text.startswith('Refused') else None)
   return errors
 
 
