@@ -85,8 +85,8 @@ notebook_with() {
   printf '{"cells": [{"cell_type": "code", "source": %s, "metadata": {}, "outputs": [], "execution_count": null}], "metadata": {"kernelspec": {"name": "%s", "display_name": "%s", "language": "%s"}}, "nbformat": 4, "nbformat_minor": 5}' \
     "$(printf '%s' "${source}" | python3 -c 'import json,sys; print(json.dumps(sys.stdin.read()))')" "${kernel}" "${kernel}" "${language}"
 }
-docker exec "${CONTAINER}" /bin/bash -c "cat > /tmp/py.ipynb" <<<"$(notebook_with python3 python 'import sys; assert sys.executable.startswith("/opt/conda/envs/python3/"), sys.executable')"
-docker exec "${CONTAINER}" /bin/bash -c "cat > /tmp/r.ipynb" <<<"$(notebook_with r R 'stopifnot(1 + 1 == 2)')"
+docker exec -i "${CONTAINER}" /bin/bash -c "cat > /tmp/py.ipynb" <<<"$(notebook_with python3 python 'import sys; assert sys.executable.startswith("/opt/conda/envs/python3/"), sys.executable')"
+docker exec -i "${CONTAINER}" /bin/bash -c "cat > /tmp/r.ipynb" <<<"$(notebook_with r R 'stopifnot(1 + 1 == 2)')"
 # These don't start a kernel, so they also run under QEMU.
 check "python3 kernelspec's interpreter exists with the home directory mounted and imports ipykernel" docker exec "${CONTAINER}" \
   /bin/bash -c '"$(jq -r ".argv[1]" /usr/local/share/jupyter/kernels/python3/kernel.json)" -c "import ipykernel"'
