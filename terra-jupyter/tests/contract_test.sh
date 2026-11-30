@@ -37,6 +37,10 @@ check "Leonardo's scripts are executable" \
   run 'cd /etc/jupyter/scripts && test -x run-jupyter.sh && for f in extension/*.sh; do test -x "$f" || exit 1; done'
 check "Python 3.13 for Jupyter and the user conda env" \
   run '/etc/jupyter/bin/python --version | grep -q "Python 3.13" && ${CONDA_ENV_HOME}/bin/python --version | grep -q "Python 3.13"'
+check "jupyter owns /etc/jupyter and /opt/conda" \
+  run 'test -z "$(find /etc/jupyter /opt/conda ! -user jupyter ! -path /etc/jupyter/.terra-base-marker -print -quit)"'
+check "conda uses only the conda-forge channel" \
+  run 'test "$(conda config --show channels | tr -d " -" | grep -v "^channels:")" = condaforge'
 check "JupyterLab 4 and Notebook 7" \
   run '/etc/jupyter/bin/jupyter lab --version | grep -q "^4\." && /etc/jupyter/bin/jupyter notebook --version | grep -q "^7\."'
 check "Node 24, R, git and uv are available" \
