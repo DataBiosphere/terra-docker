@@ -197,7 +197,7 @@
             "version" : "1.0.0",
             "automated_flags" : {
                 "generate_docs" : true,
-                "include_in_ui" : false,
+                "include_in_ui" : true,
                 "build" : true,
                 "include_in_custom_dataproc" : false,
                 "include_in_custom_gce" : false
@@ -215,7 +215,7 @@
             "version" : "1.0.0",
             "automated_flags" : {
                 "generate_docs" : true,
-                "include_in_ui" : false,
+                "include_in_ui" : true,
                 "build" : true,
                 "include_in_custom_dataproc" : false,
                 "include_in_custom_gce" : false

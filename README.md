@@ -22,7 +22,7 @@ terra-core              shared OS layer
 | [terra-app](terra-app/README.md) | `terra-core` | Your own single-container web app (for example a Shiny or Node app) that runs as a Terra cloud environment. |
 | [terra-rstudio](terra-rstudio/README.md) | `terra-app` | A custom RStudio image (R 4.x from CRAN, RStudio Server). |
 
-`terra-jupyter` and `terra-rstudio` are not listed in Terra UI until they are validated.
+`terra-jupyter` and `terra-rstudio` are listed in Terra UI.
 
 ## How the images relate
 
