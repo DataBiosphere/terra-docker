@@ -9,6 +9,7 @@ on:
         options:
           - terra-core
           - terra-app
+          - terra-rstudio
           - terra-jupyter
         default: terra-jupyter
       branch:

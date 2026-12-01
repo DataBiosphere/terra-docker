@@ -5,8 +5,9 @@
 # Create the ordered list of images to build
 # 1- terra-core
 # 2- terra-app
-# 3- terra-jupyter
-images=("terra-core" "terra-app" "terra-jupyter")
+# 3- terra-rstudio
+# 4- terra-jupyter
+images=("terra-core" "terra-app" "terra-rstudio" "terra-jupyter")
 
 # Loop over each image to build in the correct order
 for image in "${images[@]}"; do
