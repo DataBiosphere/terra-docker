@@ -8,18 +8,54 @@ Make sure to go through the [contributing guide](CONTRIBUTING.md) as you make ch
 
 # Base images
 
+```
+terra-core              shared OS layer
+├── terra-jupyter       Jupyter code path: Jupyter, Python, R kernel
+└── terra-app           RStudio code path, no tool
+    └── terra-rstudio   + R and RStudio Server
+```
+
 | Image | Built on | Use it for |
 |---|---|---|
-| [terra-core](terra-core/README.md) | `ubuntu:26.04` | Shared OS layer. Do not use it directly as the base of a custom image. |
-| [terra-app](terra-app/README.md) | `terra-core` | A single-container web app that runs as a Terra cloud environment (Leonardo's RStudio code path). |
-| [terra-jupyter](terra-jupyter/README.md) | `terra-core` | A custom Jupyter image (Notebook 7, JupyterLab 4, Python 3.13). Not listed in Terra UI until it is validated. |
+| [terra-core](terra-core/README.md) | `ubuntu:26.04` | Nothing directly. It holds what every image needs: basic tools, the locale, and `welder-user` (UID 1001). |
+| [terra-jupyter](terra-jupyter/README.md) | `terra-core` | A custom Jupyter image (Notebook 7, JupyterLab 4, Python 3.13). |
+| [terra-app](terra-app/README.md) | `terra-core` | Your own single-container web app (for example a Shiny or Node app) that runs as a Terra cloud environment. |
+| [terra-rstudio](terra-rstudio/README.md) | `terra-app` | A custom RStudio image (R 4.x from CRAN, RStudio Server). |
+
+`terra-jupyter` and `terra-rstudio` are not listed in Terra UI until they are validated.
+
+## How the images relate
+
+Leonardo runs a cloud environment on one of two code paths, **Jupyter** or **RStudio**. It picks the
+path from the image's environment variables (`RSTUDIO_HOME` first, then `JUPYTER_HOME`), and each
+path expects different users, files and start commands. The images follow those two paths:
+
+- **`terra-core`** is not tied to either path. Do not build on it directly: Leonardo cannot run an
+  image that has neither contract.
+- **`terra-jupyter`** has the Jupyter path's contract (the `jupyter` user, UID 1002, `/etc/jupyter`,
+  Leonardo's extensions) and Jupyter itself.
+- **`terra-app`** has the RStudio path's contract (`RSTUDIO_HOME`, the `rstudio` user, UID 1000, the
+  files Leonardo edits, and `/init`) but no tool. Its `/init` runs your `/etc/terra/app-start.sh`,
+  which must serve HTTP on port 8001. Despite the path's name, the app does not have to be RStudio.
+- **`terra-rstudio`** is `terra-app` with R and RStudio Server added and `app-start.sh` filled in.
+
+`terra-jupyter` cannot build on `terra-app`: `RSTUDIO_HOME` would make Leonardo run it on the
+RStudio path.
+
+Which base to use:
+
+| You want | Base |
+|---|---|
+| Jupyter with your packages | `terra-jupyter` |
+| RStudio with your packages | `terra-rstudio` |
+| Your own web app | `terra-app` |
 
 `terra-base` 1.x and the `terra-jupyter-*` images are no longer built from this repo. Their published tags stay in
 `us.gcr.io/broad-dsp-gcr-public`. New custom Jupyter images should use `terra-jupyter`.
 
 # How to create your own custom image
 Custom images must use a Terra base image, so that Leonardo can run them.
-* Add `FROM us.gcr.io/broad-dsp-gcr-public/terra-jupyter:{version}` (or `terra-app:{version}`) to your Dockerfile.
+* Add `FROM us.gcr.io/broad-dsp-gcr-public/{base}:{version}` to your Dockerfile, with `{base}` from the table above.
 * Customize your image. Each base image's README lists what you must not change.
 * Publish the image to GAR or Docker Hub.
   * If you use Docker Hub, the image **must be public**.
@@ -56,6 +92,8 @@ This tags each image as `{name}:smoke-test`. Each image has its own tests, which
 ./terra-app/tests/contract_test.sh terra-app:smoke-test
 ./terra-jupyter/tests/contract_test.sh terra-jupyter:smoke-test
 ./terra-jupyter/tests/browser_smoke_test.sh terra-jupyter:smoke-test
+./terra-rstudio/tests/contract_test.sh terra-rstudio:smoke-test
+./terra-rstudio/tests/browser_smoke_test.sh terra-rstudio:smoke-test
 ```
 
 On Apple Silicon, the images build and run as `linux/amd64` under emulation. Jupyter kernels can hang under
@@ -84,6 +122,7 @@ Do not push a release version or `latest` this way.
 
 - Update the version in `config/conf.json` and the image's `CHANGELOG.md`.
 - If you change `terra-core`, update the `FROM` line of `terra-app` and `terra-jupyter`, and bump their versions.
+  If you change `terra-app`, do the same for `terra-rstudio`.
 - After the PR merges, run the `Publish image to GCR` GitHub action for each image. `build.sh` refuses to overwrite a
   version that already exists.
 

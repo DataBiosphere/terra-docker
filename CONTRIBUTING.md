@@ -1,12 +1,12 @@
 # Contributing
 
-`terra-docker` consists of the base images for custom cloud environments in Terra, run by Leonardo: `terra-core`, `terra-app` and `terra-jupyter`. Images built on top of them are built in their own repositories. Do not add them here.
+`terra-docker` consists of the base images for custom cloud environments in Terra, run by Leonardo: `terra-core`, `terra-jupyter`, `terra-app` and `terra-rstudio` (see the [README](README.md#how-the-images-relate)). Images built on top of them are built in their own repositories. Do not add them here.
 
 ## Opening a PR
 
 We do our work on a feature branch based on master. When you open a pull request, add the JIRA issue number to the PR title. This will make a reference from JIRA to the GitHub issue. Briefly describe your changes in the description section.
 
-This is also a good opportunity to verify that all the appropriate image versions were bumped. `terra-app` and `terra-jupyter` are built on `terra-core`: if you change `terra-core`, bump its version and update the `FROM` line and version of both images.
+This is also a good opportunity to verify that all the appropriate image versions were bumped. `terra-app` and `terra-jupyter` are built on `terra-core`: if you change `terra-core`, bump its version and update the `FROM` line and version of both images. `terra-rstudio` is built on `terra-app`, so the same applies when you change `terra-app`.
 
 ## Legacy Image Versioning
 
