@@ -13,7 +13,7 @@ RUN python3 -m venv /build \
 ###############################
 # terra-jupyter
 ###############################
-FROM us.gcr.io/broad-dsp-gcr-public/terra-core:0.0.1
+FROM us.gcr.io/broad-dsp-gcr-public/terra-core:1.0.0
 
 LABEL maintainer="DSP Analysis Team <dsp-analysis@broadinstitute.org>"
 
