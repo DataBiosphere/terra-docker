@@ -1,4 +1,4 @@
-FROM us.gcr.io/broad-dsp-gcr-public/terra-app:0.0.1
+FROM us.gcr.io/broad-dsp-gcr-public/terra-app:1.0.0
 
 LABEL maintainer="DSP Analysis Team <dsp-analysis@broadinstitute.org>"
 
