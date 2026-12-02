@@ -14,7 +14,7 @@ Your image adds the app and an executable `/etc/terra/app-start.sh`. `/init` run
 must keep the app in the foreground and serve HTTP on `0.0.0.0:${APP_PORT}` (8001).
 
 ```dockerfile
-FROM us.gcr.io/broad-dsp-gcr-public/terra-app:0.0.1
+FROM us.gcr.io/broad-dsp-gcr-public/terra-app:1.0.0
 
 COPY my-app /opt/my-app
 COPY app-start.sh /etc/terra/app-start.sh
