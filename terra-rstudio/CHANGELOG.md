@@ -1,6 +1,6 @@
 ## 1.0.0 - 11/30/2026
 
-- Extends `terra-app:0.0.1` (Ubuntu 26.04)
+- Extends `terra-app:1.0.0` (Ubuntu 26.04)
 - R 4.x from CRAN (`resolute-cran40`) and RStudio Server 2026.11.1-204
 - CUDA 13.5 runtime, as in `nvidia/cuda:13.5.0-base-ubuntu26.04`
 - `rserver` runs as the `rstudio` user, started by `terra-app`'s `/init`
