@@ -14,7 +14,7 @@ Your image adds the app and an executable `/etc/terra/app-start.sh`. `/init` run
 must keep the app in the foreground and serve HTTP on `0.0.0.0:${APP_PORT}` (8001).
 
 ```dockerfile
-FROM us.gcr.io/broad-dsp-gcr-public/terra-app:0.0.1
+FROM us.gcr.io/broad-dsp-gcr-public/terra-app:1.0.0
 
 COPY my-app /opt/my-app
 COPY app-start.sh /etc/terra/app-start.sh
@@ -35,7 +35,9 @@ Things to know:
 - `GET /` must return a 2xx response once the app is ready. Leonardo uses it as the health check.
 - Environment variables passed in the runtime's `customEnvironmentVariables`, and `GOOGLE_PROJECT`,
   `RUNTIME_NAME` and `OWNER_EMAIL`, are in the container environment.
-- The runtime's persistent disk is mounted at `/home/rstudio`. Keep the app's state there.
+- The runtime's persistent disk is mounted at `/home/rstudio`. Keep the app's state there, and do
+  not put anything from the image there: the mount hides it at runtime. Install the app elsewhere,
+  for example under `/opt`.
 - Google credentials come from the GCE metadata server, which gives the user's pet service account.
 - Do not change the default user from `root`, or the `rstudio` user, UID or group.
 

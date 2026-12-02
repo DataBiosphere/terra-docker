@@ -1,7 +1,7 @@
 # Base for single-container web apps that run on a Leonardo GCE runtime through the RStudio code
 # path. It has no tool of its own: child images add their app and /etc/terra/app-start.sh.
 # See README.md for what Leonardo expects from this image.
-FROM us.gcr.io/broad-dsp-gcr-public/terra-core:0.0.1
+FROM us.gcr.io/broad-dsp-gcr-public/terra-core:1.0.0
 
 LABEL maintainer="DSP Analysis Team <dsp-analysis@broadinstitute.org>"
 
