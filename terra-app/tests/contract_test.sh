@@ -21,6 +21,8 @@ check "default user is root" 'test "$(id -u)" = 0'
 check "RSTUDIO_HOME is set" 'test -n "${RSTUDIO_HOME:-}"'
 check "rstudio user has UID 1000 and is in group users" \
   'test "$(id -u rstudio)" = 1000 && id -nG rstudio | grep -qw users'
+check "rstudio user has passwordless sudo" \
+  'test "$(stat -c %a /etc/sudoers.d/rstudio)" = 440 && runuser -u rstudio -- sudo -n true'
 check "welder-user has UID 1001" 'test "$(id -u welder-user)" = 1001'
 check "rserver.conf exists and can be edited in place" \
   'test -f /etc/rstudio/rserver.conf && sed -i "s/127.0.0.1/0.0.0.0/g" /etc/rstudio/rserver.conf'

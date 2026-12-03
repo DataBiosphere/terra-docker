@@ -12,7 +12,11 @@ ENV APP_PORT=8001
 
 # Leonardo mounts the runtime's work folder at /home/rstudio and chowns files there to
 # rstudio:users, so the user, UID and group must stay as they are.
+# Passwordless sudo lets the user install packages, as in terra-jupyter.
 RUN useradd -m -s /bin/bash -d /home/rstudio -N -g users -u 1000 rstudio \
+    && echo "rstudio ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/rstudio \
+    && chmod 0440 /etc/sudoers.d/rstudio \
+    && visudo -cf /etc/sudoers.d/rstudio \
     && mkdir -p $RSTUDIO_HOME/scripts /usr/local/lib/R/etc /etc/terra \
     && touch $RSTUDIO_HOME/rserver.conf
 

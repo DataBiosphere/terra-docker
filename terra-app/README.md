@@ -39,6 +39,7 @@ Things to know:
   not put anything from the image there: the mount hides it at runtime. Install the app elsewhere,
   for example under `/opt`.
 - Google credentials come from the GCE metadata server, which gives the user's pet service account.
+- The `rstudio` user has passwordless `sudo`, so the app or the user can install packages.
 - Do not change the default user from `root`, or the `rstudio` user, UID or group.
 
 ## What Leonardo expects
