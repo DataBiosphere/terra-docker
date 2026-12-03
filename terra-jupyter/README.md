@@ -1,10 +1,6 @@
 # terra-jupyter image
 
-The base image for custom Jupyter images in [Terra](https://app.terra.bio/), run by Leonardo as a cloud environment. It replaces [`terra-base`](../terra-base), which stays at 1.x for existing images. Use `us.gcr.io/broad-dsp-gcr-public/terra-jupyter:{version}`.
-
-## Context
-This image is different from the legacy base image that is currently use to build the docker images cached in Terra (terra-jupyter-base).
-The current purpose of this new base image is to to unblock users from creating custom images in Terra.
+The base image for custom Jupyter images in [Terra](https://app.terra.bio/), run by Leonardo as a cloud environment. It replaces `terra-base`, which stays at 1.x for existing images and is no longer maintained in this repo. Use `us.gcr.io/broad-dsp-gcr-public/terra-jupyter:{version}`.
 
 ## Image contents
 
