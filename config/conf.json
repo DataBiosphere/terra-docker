@@ -186,6 +186,22 @@
                 "include_in_custom_dataproc" : false,
                 "include_in_custom_gce" : false
             }
+        },
+        {
+            "name" : "terra-rstudio",
+            "base_label" : "RStudio",
+            "tools" : ["r"],
+            "packages" : {
+
+            },
+            "version" : "1.0.0",
+            "automated_flags" : {
+                "generate_docs" : true,
+                "include_in_ui" : false,
+                "build" : true,
+                "include_in_custom_dataproc" : false,
+                "include_in_custom_gce" : false
+            }
         }
     ]
 }

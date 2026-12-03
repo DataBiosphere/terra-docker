@@ -22,6 +22,8 @@ Make sure to go through the [contributing guide](https://github.com/DataBiospher
 
 [terra-app](terra-app/README.md): base for a single-container web app that runs as a Terra cloud environment
 
+[terra-rstudio](terra-rstudio/README.md): base for custom RStudio images (R 4.x from CRAN, RStudio Server). Not listed in Terra UI's image dropdown
+
 # How to create your own Custom image to use with notebooks on Terra
 Custom docker images need to use a Terra base image (see above) in order to work with the service that runs notebooks on Terra.
 * You can use any of the base images above
