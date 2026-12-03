@@ -70,6 +70,7 @@ check "R reads the runtime and custom variables Leonardo wrote" as_rstudio \
   "Rscript -e 'stopifnot(Sys.getenv(\"GOOGLE_PROJECT\") == \"${PROJECT}\", Sys.getenv(\"MY_CUSTOM_VAR\") == \"custom-value\")'"
 check "the user library is on the persistent disk and first in .libPaths()" as_rstudio \
   "Rscript -e 'stopifnot(startsWith(.libPaths()[1], \"/home/rstudio/R/\"))'"
+check "rstudio has passwordless sudo" as_rstudio 'sudo -n true'
 check "a package installs into the user library" as_rstudio \
   "Rscript -e 'install.packages(\"jsonlite\", repos = \"https://cloud.r-project.org\", quiet = TRUE); stopifnot(startsWith(find.package(\"jsonlite\"), \"/home/rstudio/R/\"))'"
 
