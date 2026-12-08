@@ -7,14 +7,7 @@
 # 2- terra-app
 # 3- terra-jupyter
 # 4- terra-rstudio
-# 5- terra-base
-# 6- terra-jupyter-base
-# 7- terra-jupyter-python
-# 8- terra-jupyter-r
-# 9- terra-jupyter-gatk
-# 10- terra-jupyter-hail
-# 11- terra-jupyter-bioconductor
-images=("terra-core" "terra-app" "terra-jupyter" "terra-rstudio" "terra-base" "terra-jupyter-base" "terra-jupyter-python" "terra-jupyter-r" "terra-jupyter-gatk" "terra-jupyter-hail" "terra-jupyter-bioconductor")
+images=("terra-core" "terra-app" "terra-jupyter" "terra-rstudio")
 
 # Loop over each image to build in the correct order
 for image in "${images[@]}"; do

@@ -11,14 +11,7 @@ on:
           - terra-app
           - terra-jupyter
           - terra-rstudio
-          - terra-base
-          - terra-jupyter-base
-          - terra-jupyter-bioconductor
-          - terra-jupyter-gatk
-          - terra-jupyter-hail
-          - terra-jupyter-python
-          - terra-jupyter-r
-        default: terra-rstudio-rstudio
+        default: terra-jupyter
       branch:
         description: 'Branch to run the workflow on'
         required: false
