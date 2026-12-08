@@ -1,0 +1,37 @@
+name: Test terra-rstudio
+# Builds terra-core, terra-app and terra-rstudio, runs Leonardo's RStudio setup steps against
+# terra-rstudio, and opens the IDE in a headless browser behind a proxy that strips Leonardo's prefix.
+
+on:
+  pull_request:
+    branches: [ master ]
+    paths:
+    - 'terra-core/**'
+    - 'terra-app/**'
+    - 'terra-rstudio/**'
+    - 'build_smoke_test_image.sh'
+    - '.github/workflows/test-terra-rstudio.yml'
+
+  workflow_dispatch:
+
+env:
+  # Create a plain image, not an attestation manifest list.
+  BUILDX_NO_DEFAULT_ATTESTATIONS: 1
+
+jobs:
+
+  test_docker_image:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v3
+
+    - name: Build Docker image and base images too, if needed
+      run: ./build_smoke_test_image.sh terra-rstudio
+
+    - name: Check the Leonardo contract
+      run: ./terra-rstudio/tests/contract_test.sh terra-rstudio:smoke-test
+
+    - name: Check RStudio in a headless browser
+      run: ./terra-rstudio/tests/browser_smoke_test.sh terra-rstudio:smoke-test
